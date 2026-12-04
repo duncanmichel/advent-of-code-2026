@@ -73,16 +73,17 @@ class ContextualSolver(Solver):
     def processInput(self,input_file):
         processed = None
         return processed # will be passed as first argument to workSolution
+
+    def testInput(self,solution:int,starter_val:int) -> bool:
+            if starter_val == PART1:
+                return solution == P1_SOLUTION # expected result of part 1 test
+            return solution == P2_SOLUTION # expected result of part 2 test
     
     def workSolution(self,processed_input:list, starter_val:int) -> int:
         solution = 0
         return solution
     
-    def testInput(self,solution:int,starter_val:int) -> bool:
-        if starter_val == PART1:
-            return solution == P1_SOLUTION # expected result of part 1 test
-        return solution == P2_SOLUTION # expected result of part 2 test
-
+    
 
 
 
