@@ -7,13 +7,13 @@ import math
 #from dataclasses import dataclass
 from pprint import pprint
 
-TESTING_STATE = True
-SUBMIT = False
+TESTING_STATE = False
+SUBMIT = True
 logging_level = logging.DEBUG if TESTING_STATE else logging.INFO
 logging.basicConfig(level=logging_level)
 PART1 = 1
 PART2 = 2
-P1_SOLUTION = 9999
+P1_SOLUTION = 4268
 P2_SOLUTION = 9999
 
 # custom constants
@@ -71,7 +71,7 @@ class ContextualSolver(Solver):
         super().__init__()
 
     def processInput(self,input_file):
-        processed = None
+        processed = list(map(str.strip,input_file.readlines()))[0].split()
         return processed # will be passed as first argument to workSolution
 
     def testInput(self,solution:int,starter_val:int) -> bool:
@@ -80,8 +80,47 @@ class ContextualSolver(Solver):
             return solution == P2_SOLUTION # expected result of part 2 test
     
     def workSolution(self,processed_input:list, starter_val:int) -> int:
-        solution = 0
-        return solution
+        solution = [0]
+        buttons = processed_input
+        logging.debug(f"Buttons: {buttons}")
+        solution += self.testButtonDepth(buttons,0,3)
+        return sum(list(set(solution)))
+
+    def testButtonDepth(self,buttons:list,currentVal:int,depth:int) -> list:
+        valsReached = []
+        
+        for button in buttons:
+            valsReached.append(self.evalButton(button,currentVal))
+        #logging.debug(f"Depth {depth} on value {currentVal}: got vals {valsReached}")
+        if depth == 1:
+            return valsReached
+        else:
+            nextLayer = []
+            for val in valsReached:
+                nextLayer += self.testButtonDepth(buttons,val,depth-1)
+            return valsReached + nextLayer
+                
+
+    def evalButton(self,button:str,currentVal:int) -> int:
+        button = button.strip("[]")
+        #logging.debug(f"eval {button} on value {currentVal}")
+        if button == 'oct': # ["oct"]
+            return int(oct(currentVal)[2:])
+        elif button == 'bksp': # ["bksp"]
+            return currentVal // 10
+        elif len(button) == 1: # ["A"]
+            return currentVal * 10 + int(button)
+        elif button.startswith('*'):
+            return currentVal * int(button[1:])
+        elif button.startswith('/'):
+            return currentVal // int(button[1:])
+        elif '->' in button:
+            return int(str(currentVal).replace(button[0],button[-1]))
+        else:
+            logging.debug("[ERR] Problematic button")
+            return currentVal
+
+        
     
     
 
