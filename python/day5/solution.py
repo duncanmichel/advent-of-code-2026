@@ -14,7 +14,7 @@ logging.basicConfig(level=logging_level)
 PART1 = 1
 PART2 = 2
 P1_SOLUTION = 4268
-P2_SOLUTION = 9999
+P2_SOLUTION = 35332647
 
 # custom constants
 
@@ -83,7 +83,7 @@ class ContextualSolver(Solver):
         solution = [0]
         buttons = processed_input
         logging.debug(f"Buttons: {buttons}")
-        solution += self.testButtonDepth(buttons,0,3)
+        solution = solution + self.testButtonDepth(buttons,0,3) if starter_val == 1 else self.findAllValues(buttons,0)
         return sum(list(set(solution)))
 
     def testButtonDepth(self,buttons:list,currentVal:int,depth:int) -> list:
@@ -99,26 +99,41 @@ class ContextualSolver(Solver):
             for val in valsReached:
                 nextLayer += self.testButtonDepth(buttons,val,depth-1)
             return valsReached + nextLayer
-                
+
+    def findAllValues(self,buttons:list,currentVal:int) -> list:
+        foundVals = [currentVal]
+        additionalVals = [currentVal]
+        while additionalVals != []:
+            lastRun = [x for x in additionalVals]
+            additionalVals = []
+            for val in lastRun:
+                for button in buttons:
+                    candidateVal = self.evalButton(button,val)
+                    if candidateVal not in foundVals:
+                        additionalVals.append(candidateVal)
+            additionalVals = list(set(additionalVals))
+            foundVals += additionalVals
+        return foundVals
 
     def evalButton(self,button:str,currentVal:int) -> int:
         button = button.strip("[]")
         #logging.debug(f"eval {button} on value {currentVal}")
         if button == 'oct': # ["oct"]
-            return int(oct(currentVal)[2:])
+            newVal = int(oct(currentVal)[2:])
         elif button == 'bksp': # ["bksp"]
-            return currentVal // 10
+            newVal = currentVal // 10
         elif len(button) == 1: # ["A"]
-            return currentVal * 10 + int(button)
+            newVal = currentVal * 10 + int(button)
         elif button.startswith('*'):
-            return currentVal * int(button[1:])
+            newVal = currentVal * int(button[1:])
         elif button.startswith('/'):
-            return currentVal // int(button[1:])
+            newVal = currentVal // int(button[1:])
         elif '->' in button:
-            return int(str(currentVal).replace(button[0],button[-1]))
+            newVal = int(str(currentVal).replace(button[0],button[-1]))
         else:
             logging.debug("[ERR] Problematic button")
-            return currentVal
+            newVal = currentVal
+        return newVal if newVal <= 9999 else currentVal
 
         
     
